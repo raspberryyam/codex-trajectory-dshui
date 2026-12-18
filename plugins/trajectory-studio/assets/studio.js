@@ -64,14 +64,7 @@ function drawStudio(){
   if(row)selectStudioRow(row);
  };
  split.classList.toggle('closed',studioClosed||!r);
- split.style.setProperty('--width',studioWidth+'%');
- const grip=by('grip');
- grip.onpointerdown=e=>grip.setPointerCapture(e.pointerId);
- grip.onpointermove=e=>{
-  if(!grip.hasPointerCapture(e.pointerId))return;
-  studioWidth=Math.min(72,Math.max(22,100*(e.clientX-split.getBoundingClientRect().left)/split.clientWidth));
-  split.style.setProperty('--width',studioWidth+'%');
- };
+ configureDivider(split,by('grip'));
  if(!r||studioClosed){
   panel.replaceChildren();
   delete panel.dataset.key;
@@ -103,5 +96,43 @@ function drawStudio(){
   else if(e.target.hasAttribute('data-tab'))studioTab=Number(e.target.dataset.tab);
   else return;
   drawStudio();
+ };
+}
+
+
+let studioHeight = 33;
+function configureDivider(split, grip) {
+ const narrow = matchMedia('(max-width:680px)');
+ const value = () => narrow.matches ? studioHeight : studioWidth;
+ function resize(percent) {
+  const size = Math.round(Math.max(22, Math.min(72, percent)));
+  if (narrow.matches) studioHeight = size;
+  else studioWidth = size;
+  split.style.setProperty('--width', studioWidth + '%');
+  split.style.setProperty('--height', studioHeight + '%');
+  grip.setAttribute('aria-valuenow', size);
+  grip.setAttribute('aria-orientation', narrow.matches ? 'horizontal' : 'vertical');
+ }
+ resize(value());
+ if (grip.dataset.ready) return;
+ grip.dataset.ready = 'true';
+ grip.tabIndex = 0;
+ grip.setAttribute('role','separator');
+ grip.setAttribute('aria-label','Resize event timeline');
+ grip.setAttribute('aria-valuemin',22);
+ grip.setAttribute('aria-valuemax',72);
+ grip.onfocus = () => resize(value());
+ grip.ondblclick = () => resize(narrow.matches ? 33 : 37);
+ grip.onpointerdown = e => grip.setPointerCapture(e.pointerId);
+ grip.onpointermove = e => {
+  if (!grip.hasPointerCapture(e.pointerId)) return;
+  const rect = split.getBoundingClientRect();
+  resize(100 * (narrow.matches ? (e.clientY-rect.top)/rect.height : (e.clientX-rect.left)/rect.width));
+ };
+ grip.onkeydown = e => {
+  const keys = narrow.matches ? ['ArrowUp','ArrowDown'] : ['ArrowLeft','ArrowRight'];
+  if (!keys.includes(e.key)) return;
+  e.preventDefault();
+  resize(value() + (e.key === keys[0] ? -5 : 5));
  };
 }

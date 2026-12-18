@@ -65,7 +65,32 @@ try{
  await click('#switchView');await click('#switchView');
  await click('[data-tab="0"]');
  await click('#events .ev[data-row="3"]');
+ const viewerSession=sessionId;
  if(frame)({sessionId}=await call('Target.attachToTarget',{targetId,flatten:true}));
  await shot();
  console.log(tmpdir()+'/studio-view.png');
+ const hostSession=sessionId;
+ for(const width of [390,320,760]){
+  sessionId=hostSession;
+  await call('Emulation.setDeviceMetricsOverride',{width,height:780,deviceScaleFactor:1,mobile:false});
+  await sleep(150);
+  sessionId=viewerSession;
+  assert.equal(await run('innerWidth'),width);
+  assert.ok(await run('document.querySelector("#search").offsetWidth')>=90);
+  assert.equal(await run('document.querySelector(".studio").scrollWidth'),width);
+  const dimension=width<=680?'offsetHeight':'offsetWidth';
+  const size=()=>run('document.querySelector("#events").'+dimension);
+  const before=await size();
+  await run('document.querySelector("#grip").dispatchEvent(new KeyboardEvent("keydown",{key:innerWidth<=680?"ArrowDown":"ArrowRight"}))');
+  assert.ok(await size()>before);
+  if(width===390){
+   sessionId=hostSession;
+   writeFileSync(tmpdir()+'/studio-panel.png',Buffer.from((await call('Page.captureScreenshot')).data,'base64'));
+   sessionId=viewerSession;
+  }
+  await click('#inspect header button');
+  assert.equal(await run('document.querySelector("#grip").offsetWidth'),0);
+  await click('[data-row="3"]');
+ }
+ console.log('Responsive checks passed');
 }finally{chrome.kill()}

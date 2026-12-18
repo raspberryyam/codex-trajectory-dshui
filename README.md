@@ -34,3 +34,7 @@ Open Demo.html directly in a browser. The browser test uses Node 22 and Chrome o
 The conversation UI is in [studio.js](plugins/trajectory-studio/assets/studio.js) and [studio.css](plugins/trajectory-studio/assets/studio.css). The Python MCP resource builder embeds both in trajectory.html. The upstream [documentation](plugins/trajectory-studio/README.md) and tests describe the original plugin and may reference its old identity and default analytics layout.
 
 See the upstream [MIT license](plugins/trajectory-studio/LICENSE) and [DeepSeek Harness notice](plugins/trajectory-studio/LICENSES/DeepSeek-Harness.txt).
+
+## Narrow panels
+
+At 680 px and below, the timeline sits above the inspector. Drag the divider or focus it and use the arrow keys to resize. Double-click to reset. [View the 390 px example](docs/panel.png).
