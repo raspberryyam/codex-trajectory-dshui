@@ -39,7 +39,7 @@ function drawStudio(){
  const r=rows.find(x=>x.index===selectedIndex);
  const scroll=list.scrollTop;
  const focused=list.contains(document.activeElement);
- const focusedTab=panel.contains(document.activeElement) ? document.activeElement.dataset.tab : null;
+
  list.innerHTML=rows.map((x,i)=>{
   const d=detail(x), color='var(--'+(Object.hasOwn(studioIcons,x.kind)?x.kind:'success')+')';
   const icon=studioIcons[x.kind]||'M12 11v6m0-10v1 M12 2a10 10 0 1 0 .01 0';
@@ -52,6 +52,29 @@ function drawStudio(){
   drawStudio();
   if(fullDetailsEnabled)void loadRecordDetails(selectedIndex);
  }
+ const turns=new Map();
+ let longest=null;
+ for(const entry of rows){
+  if(!turns.has(entry.turn))turns.set(entry.turn,entry.index);
+  if(entry.kind==='tool' && Number.isFinite(entry.durationMs) &&
+     (!longest || entry.durationMs>longest.durationMs))longest=entry;
+ }
+ function jump(index){
+  const row=list.querySelector('[data-row="'+index+'"]');
+  if(!row)return;
+  row.focus({preventScroll:true});
+  selectStudioRow(row);
+  list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+ }
+ const picker=by('jumpTurn');
+ picker.replaceChildren(new Option('Jump to turn',''));
+ for(const [turn,index] of turns)picker.add(new Option('Turn '+turn,String(index)));
+ picker.disabled=!turns.size;
+ picker.onchange=()=>{if(picker.value!=='')jump(Number(picker.value))};
+ const slowest=by('slowestTool');
+ slowest.disabled=!longest;
+ slowest.textContent=longest?'Slowest · '+duration(longest.durationMs):'No timed tools';
+ slowest.onclick=()=>{if(longest)jump(longest.index)};
  list.onkeydown=e=>{
   const row=e.target.closest('[data-row]');
   if(!row)return;
@@ -77,7 +100,11 @@ function drawStudio(){
   active.scrollIntoView({block:'nearest'});
   panel.dataset.key=data.session.id+':'+r.index;
  }
- const d=detail(r);
+ renderStudioInspector(panel,r,detail(r),active,esc);
+}
+
+function renderStudioInspector(panel,r,d,active,esc){
+ const focusedTab=panel.contains(document.activeElement) ? document.activeElement.dataset.tab : null;
  const missing=detailErrors.get(r.index)||(!fullDetailsEnabled?'Enable full details above to inspect recorded tool data.':detailRequests.size?'Loading…':'No recorded value');
  const field=(k,v)=>'<div class="pair"><span>'+k+'</span><span>'+esc(v)+'</span></div>';
  const sections=[
@@ -110,10 +137,10 @@ function drawStudio(){
   '<button aria-label="Close inspector">×</button></header><nav>'+nav+'</nav><article>'+content+'</article>';
  if(focusedTab!=null)panel.querySelector('nav [aria-pressed=true]')?.focus({preventScroll:true});
  panel.onclick=e=>{
-  if(e.target.matches('header button')){studioClosed=true;active?.focus()}
+  if(e.target.matches('header button')){studioClosed=true;active?.focus();drawStudio();return}
   else if(e.target.hasAttribute('data-tab'))studioTab=Number(e.target.dataset.tab);
   else return;
-  drawStudio();
+  renderStudioInspector(panel,r,d,active,esc);
  };
 }
 

@@ -2814,7 +2814,11 @@
             <div class="toolbar">
               <input id="search" type="search" aria-label="${labels.search}" placeholder="${labels.search}" value="${escapeHtml(search)}">
               <select id="kindFilter" aria-label="${labels.all}"><option value="all">${labels.all}</option>${["user","assistant","reasoning","tool","subagent","compaction"].map(value => `<option value="${value}">${value === "reasoning" ? labels.reasoningEvent : value}</option>`).join("")}</select>
-              <button id="failuresOnly" aria-pressed="false">Failures</button><span id="rangeChip"></span>
+              <button id="failuresOnly" aria-pressed="false">Failures</button><div class="studio-jumps">
+                <select id="jumpTurn" aria-label="Jump to loaded turn"></select>
+                <button id="slowestTool" type="button" title="Select the longest timed tool among matching events">Slowest tool</button>
+              </div>
+              <span id="rangeChip"></span>
             </div>
             ${pagination.hasEarlier ? `<div class="pagination-bar"><span role="status">${number(data.records.length)} / ${number(stats.records)} ${labels.loadedRecords}</span><button id="loadEarlier" type="button">${labels.loadEarlier}</button></div>` : stats.omittedRecords ? `<div class="notice">${labels.omitted} ${number(stats.omittedRecords)}</div>` : ""}
             ${(data.warnings || []).length ? `<div class="notice" role="status"><strong>${labels.warnings}:</strong> ${escapeHtml(data.warnings.map(item => item.message).join(" "))}</div>` : ""}

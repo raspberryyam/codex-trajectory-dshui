@@ -115,4 +115,51 @@ try{
   await click('[data-row="3"]');
  }
  console.log('Responsive checks passed');
+ const waitFor=async expression=>{
+  for(let i=0;i<60;i++){
+   if(await run(expression))return;
+   await sleep(100);
+  }
+  throw Error('Timeout waiting for '+expression);
+ };
+ const hostRun=async expression=>{
+  sessionId=hostSession;
+  try{
+   const result=await call('Runtime.evaluate',{expression,returnByValue:true});
+   if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description);
+   return result.result.value;
+  }finally{sessionId=viewerSession}
+ };
+ const change=(selector,value)=>run('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');e.value='+JSON.stringify(value)+';e.dispatchEvent(new Event("change"))})()');
+ const selected=()=>run('document.querySelector(".ev[aria-pressed=true]")?.dataset.row');
+ await change('#jumpTurn','5');
+ assert.equal(await selected(),'5');
+ await click('#slowestTool');
+ assert.equal(await selected(),'3');
+ await click('#failuresOnly');
+ await click('#slowestTool');
+ assert.equal(await selected(),'6');
+ await change('#sessionSelect','session-beta');
+ await waitFor('document.querySelector("#failuresOnly").getAttribute("aria-pressed")==="false" && document.querySelector("#jumpTurn").options.length===2');
+ await change('#sessionSelect','session-alpha');
+ await waitFor('document.querySelectorAll(".ev").length===9');
+ console.log('Session and analysis checks passed');
+ await click('#openPip');
+ await waitFor('!!document.querySelector("#liveDock")');
+ await hostRun('window.__advanceTrajectoryLive()');
+ await waitFor('document.querySelector("#liveDock").textContent.includes("Live update arrived")');
+ console.log('Live update passed');
+ await click('#closeDock');await waitFor('!!document.querySelector("#events")');await sleep(300);
+ await hostRun(`(()=>{
+  const sample=trajectories['session-alpha'];
+  const row=sample.records[0];
+  sample.records=Array.from({length:500},(_,i)=>({...row,index:i+1,id:'test-'+i,summary:'Entry '+i}));
+  sample.stats.records=500;
+  notify(trajectory('session-alpha'));
+ })()`);
+ await waitFor('document.querySelectorAll(".ev").length===500');
+ await run('window.firstRow=document.querySelector(".ev");void 0');
+ await click('[data-tab="5"]');
+ assert.equal(await run('window.firstRow===document.querySelector(".ev")'),true);
+ console.log('500-row inspector check passed');
 }finally{chrome.kill()}

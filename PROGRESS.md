@@ -1,6 +1,6 @@
 # Trajectory Studio
-Current | M4 · Turn navigation and session switching
-Next | Test live updates and analysis shortcuts
+Current | M8 · Local installation and native panel verification
+Next | Check installed MCP resource and native host access
 Blockers | Native panel rendering has not been verified
 ## M1 Foundation
 - [x] Independent plugin installed alongside upstream · 57295d7
@@ -12,17 +12,17 @@ Blockers | Native panel rendering has not been verified
 - [x] Tool payload and result behind explicit opt-in · 4c4366b
 - [x] Message preview, raw text and source with HTML escaping · b27ea49
 ## M4 Session navigation
-- [ ] Jump to a turn in the loaded timeline
-- [ ] Verify session changes reset turn state
+- [x] Jump to a turn in the loaded timeline
+- [x] Verify session changes reset turn state
 ## M5 Live monitoring
-- [ ] Verify the live view entry in the demo
-- [ ] Confirm a new synthetic event reaches the live view
+- [x] Verify the live view entry in the demo
+- [x] Confirm a new synthetic event reaches the live view
 ## M6 Analysis
-- [ ] Jump to the slowest timed tool in the filtered events
-- [ ] Verify failures and analytics switching
+- [x] Jump to the slowest timed tool in the filtered events
+- [x] Verify failures and analytics switching
 ## M7 Performance
-- [ ] Preserve timeline nodes when changing inspector tabs
-- [ ] Exercise a large synthetic session
+- [x] Preserve timeline nodes when changing inspector tabs
+- [x] Exercise a large synthetic session
 ## M8 Release
 - [ ] Rebuild, run browser checks and verify the installed MCP resource
 - [ ] Verify rendering in a native Codex panel

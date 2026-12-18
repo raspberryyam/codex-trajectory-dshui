@@ -83,3 +83,11 @@
 .message-preview li::marker,.origin{color:var(--muted)}
 .message-preview code,#inspect .message-preview pre{background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font:12px/1.5 ui-monospace,monospace}
 #inspect .message-preview pre{padding:8px;margin:6px 0}
+.classic .studio-jumps{display:none}
+.studio-jumps{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.studio-jumps button:disabled{cursor:default}
+@media(max-width:850px){
+ .studio .toolbar{flex-wrap:wrap}
+ .studio .studio-jumps{flex-basis:100%}
+ .studio-jumps>*{flex:1}
+}
