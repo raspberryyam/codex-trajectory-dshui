@@ -1,6 +1,6 @@
 let studioSession, failuresOnly=false;
 let studioMode=true, studioTab=0, studioWidth=41, studioClosed=false;
-const studioTabs=['Summary','Payload','Result','Schema','Timing'];
+const studioTabs=['Summary','Payload','Result','Schema','Timing','Preview','Raw','Source'];
 const studioIcons={
  user:'M4 21v-2a8 5 0 0 1 16 0v2 M12 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8',
  tool:'M21 4l-5 5-2-2 5-5a6 6 0 0 0-8 7L2 18l4 4 9-9a6 6 0 0 0 6-9Z',
@@ -87,9 +87,27 @@ function drawStudio(){
  '<b>'+esc(d.event)+'</b><p>Tool schema unavailable in this record.</p>'+(d.metadata&&Object.keys(d.metadata).length?'<strong>Recorded metadata</strong><pre>'+prettyStudio(JSON.stringify(d.metadata))+'</pre>':''),
  field('Started',r.startedAt)+field('Completed',r.completedAt)+field('Duration',r.durationMs==null?'—':r.durationMs.toLocaleString()+' ms')
  ];
- const tabs=r.kind==='tool'?[0,1,2,3,4]:[0,4];
+ const tool=r.kind==='tool';
+ const tabs=tool?[0,1,2,3,4]:[0,5,6,7];
  if(!tabs.includes(studioTab))studioTab=0;
- panel.innerHTML='<header><strong style="--ink:var(--'+(Object.hasOwn(studioIcons,r.kind)?r.kind:'success')+')">'+esc(r.kind)+'</strong> Turn '+esc(r.turn)+' · Step '+esc(r.step)+'<button aria-label="Close inspector">×</button></header><nav>'+tabs.map(i=>'<button data-tab="'+i+'" aria-pressed="'+(studioTab===i)+'">'+studioTabs[i]+'</button>').join('')+'</nav><article>'+tabs.filter(i=>!studioTab||studioTab===i).map(i=>(i?'<button data-tab="'+i+'">'+studioTabs[i]+' ›</button>':'')+sections[i]).join('')+(r.kind!=='tool'&&d.output?'<pre>'+esc(d.output)+'</pre>':'')+'</article>';
+ if(!tool){
+  const body=fullDetailsEnabled && (r.kind==='user'?d.input:d.output);
+  const text=String(body||d.summary||'');
+  const origin=body?(r.kind==='user'?'Recorded input':r.kind==='reasoning'?'Recorded reasoning summary':'Recorded output'):'Summary excerpt';
+  sections[0]=field('Source',r.event)+field('Status',r.status)+field('Duration',r.durationMs==null?'—':r.durationMs.toLocaleString()+' ms');
+  sections[5]=studioPreview(text);
+  sections[6]='<p class="origin">'+esc(origin)+'</p><pre>'+esc(text)+'</pre>';
+  sections[7]=field('Text',origin)+field('Record',r.index)+field('ID',r.id)+field('Event',r.event)+sections[4];
+  if(fullDetailsEnabled && d.metadata && Object.keys(d.metadata).length)
+   sections[7]+='<h4>Recorded metadata</h4><pre>'+prettyStudio(JSON.stringify(d.metadata))+'</pre>';
+  if(detailErrors.has(r.index))sections[0]+='<p>'+esc(detailErrors.get(r.index))+'</p>';
+ }
+ const shown=studioTab?[studioTab]:tool?tabs:[0,5];
+ const ink=Object.hasOwn(studioIcons,r.kind)?r.kind:'success';
+ const nav=tabs.map(i=>'<button data-tab="'+i+'" aria-pressed="'+(studioTab===i)+'">'+studioTabs[i]+'</button>').join('');
+ const content=shown.map(i=>(i&&!studioTab?'<button data-tab="'+i+'">'+studioTabs[i]+' ›</button>':'')+sections[i]).join('');
+ panel.innerHTML='<header><strong style="--ink:var(--'+ink+')">'+esc(r.kind)+'</strong> Turn '+esc(r.turn)+' · Step '+esc(r.step)+
+  '<button aria-label="Close inspector">×</button></header><nav>'+nav+'</nav><article>'+content+'</article>';
  if(focusedTab!=null)panel.querySelector('nav [aria-pressed=true]')?.focus({preventScroll:true});
  panel.onclick=e=>{
   if(e.target.matches('header button')){studioClosed=true;active?.focus()}
@@ -135,4 +153,29 @@ function configureDivider(split, grip) {
   e.preventDefault();
   resize(value() + (e.key === keys[0] ? -5 : 5));
  };
+}
+
+// Render only a small Markdown subset. Session text never creates active HTML.
+function studioPreview(text) {
+ const inline = line => line.split(/(`[^`\n]+`)/g).map((part,i) =>
+  i%2 ? '<code>'+escapeHtml(part.slice(1,-1))+'</code>' : escapeHtml(part)
+ ).join('');
+ const blocks=[];
+ let list=false, fence=null;
+ for(const line of text.split(/\r?\n/)){
+  const bullet=/^\s*[-*+]\s+(.+)/.exec(line);
+  if(list&&!bullet){blocks.push('</ul>');list=false}
+  if(line.trimStart().startsWith('```')){
+   if(fence===null)fence=[];
+   else {blocks.push('<pre>'+escapeHtml(fence.join('\n'))+'</pre>');fence=null}
+  }else if(fence!==null)fence.push(line);
+  else if(bullet){
+   if(!list)blocks.push('<ul>');
+   list=true;
+   blocks.push('<li>'+inline(bullet[1])+'</li>');
+  }else blocks.push('<div>'+(inline(line)||'<br>')+'</div>');
+ }
+ if(list)blocks.push('</ul>');
+ if(fence!==null)blocks.push('<pre>'+escapeHtml(fence.join('\n'))+'</pre>');
+ return '<div class="message-preview">'+blocks.join('')+'</div>';
 }

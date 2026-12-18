@@ -38,3 +38,7 @@ See the upstream [MIT license](plugins/trajectory-studio/LICENSE) and [DeepSeek 
 ## Narrow panels
 
 At 680 px and below, the timeline sits above the inspector. Drag the divider or focus it and use the arrow keys to resize. Double-click to reset. [View the 390 px example](docs/panel.png).
+
+## Message inspector
+
+Select a message to see its [formatted preview](docs/message.png). Preview supports bullets, inline code and fenced code. Raw shows unformatted text from the current privacy mode. Source identifies the record, timestamps and available metadata. Recorded text may be truncated. Tool events retain their own tabs.

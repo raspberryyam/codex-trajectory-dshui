@@ -77,3 +77,9 @@
 }
 
 #inspect article p{margin:6px 0;white-space:pre-wrap}
+.message-preview{white-space:pre-wrap;line-height:1.6}
+.message-preview ul{padding-left:21px;margin:6px 0}
+.message-preview li{margin:4px 0}
+.message-preview li::marker,.origin{color:var(--muted)}
+.message-preview code,#inspect .message-preview pre{background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font:12px/1.5 ui-monospace,monospace}
+#inspect .message-preview pre{padding:8px;margin:6px 0}

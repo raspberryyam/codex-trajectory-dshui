@@ -108,7 +108,8 @@ def demo_trajectories() -> dict[str, dict[str, Any]]:
     """Return synthetic full-detail trajectories for UI acceptance tests."""
     hostile = '<img src=x onerror="window.__trajectoryXss=true">'
     first_records = [
-        _record(1, 1, "user", "User message", "Inspect the latest task", 0),
+        _record(1, 1, "user", "User message", "Inspect the latest task", 0,
+                input_detail="Inspect the latest task.\n\n- Review the `pytest` output.\n- Explain the failed command.\n\nTreat this sample as text: "+hostile),
         _record(2, 1, "reasoning", "Reasoning summary", "Plan the inspection", 300, 500),
         _record(
             3,
