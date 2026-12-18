@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "trajectory-studio": {
+      "command": "./scripts/codex_trajectory_launcher",
+      "args": [
+        "run",
+        "--script",
+        "./scripts/codex_trajectory_mcp.py"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "CODEX_HOME"
+      ]
+    }
+  }
+}

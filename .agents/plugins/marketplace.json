@@ -1,0 +1,1 @@
+{"name":"studio-local","interface":{"displayName":"Studio Local"},"plugins":[{"name":"trajectory-studio","source":{"source":"local","path":"./plugins/trajectory-studio"},"policy":{"installation":"AVAILABLE","authentication":"ON_INSTALL"},"category":"Developer Tools"}]}
