@@ -1,39 +1,39 @@
 #app:has(.studio){padding:0}
 .shell.studio{max-width:none;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;height:100dvh;min-height:480px;overflow:auto}
 .classic #split,.studio>:is(.stats,.timing-panel,.token-panel,.overview,.content),.studio .topbar>div:first-child{display:none}
-.studio :is(.topbar,.toolbar,.privacy-bar,.pagination-bar){padding:6px 12px;gap:8px;font-size:12px}
+.studio :is(.topbar,.toolbar,.privacy-bar,.pagination-bar){padding:4px 10px;gap:8px;font-size:12px}
 .studio .top-actions{width:100%;flex-direction:row;gap:6px}
 .studio #sessionSelect{flex:1;max-width:none;width:auto;min-width:120px}
-.studio :is(input:not([type=checkbox]),select,button){min-height:30px;padding:4px 9px;font-size:13px}
+.studio :is(input:not([type=checkbox]),select,button){min-height:30px;padding:3px 8px;font-size:12px}
 .studio .privacy-copy{font-size:12px}
 #split{display:grid;grid-template-columns:var(--width) 6px minmax(0,1fr);flex:1;min-height:300px;border-top:1px solid var(--line);overflow:hidden}
 #split.closed{grid-template-columns:100% 0 0}
 #events,#inspect article{overflow:auto;min-height:0}
 #grip{background:var(--line);cursor:col-resize;touch-action:none}
 #grip:hover{background:#467aff}
-#split button{border:0;border-radius:0;background:transparent;font-size:15px;font-weight:400;line-height:1.4}
+#split button{border:0;border-radius:0;background:transparent;font-size:13px;font-weight:400;line-height:1.4}
 #split button:hover{background:var(--panel-2)}
-#events .ev{width:100%;display:flex;align-items:center;gap:9px;height:40px;border-bottom:1px solid var(--line);border-left:3px solid #d6e3ff;padding:0 12px 0 0;text-align:left}
+#events .ev{width:100%;display:flex;align-items:center;gap:7px;height:30px;font-size:12px;border-bottom:1px solid var(--line);border-left:3px solid #d6e3ff;padding:0 12px 0 0;text-align:left}
 #events .ev[aria-pressed=true]{background:color-mix(in srgb,currentColor 9%,transparent);border-left-color:#4379ff}
-.ev small{width:27px;color:#5287de;text-align:center;font:11px monospace}
+.ev small{flex:0 0 19px;color:#5287de;text-align:center;font:9px monospace}
 .ev svg,#inspect header strong{color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent);border-radius:5px;padding:4px}
-.ev svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:1.7;flex:none}
+.ev svg{width:19px;height:19px;padding:3px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:1.7;flex:none}
 .ev span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ev span:has(b){font:14px monospace;color:var(--muted)}
+.ev span:has(b){font:12px monospace;color:var(--muted)}
 .ev b{font-weight:500;color:var(--text)}
 .ev span.failed{color:var(--danger)}
 #inspect{display:flex;min-height:0;flex-direction:column;overflow:hidden}
 #inspect header,#inspect nav{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:0 15px;color:var(--muted);overflow:auto;flex:none}
-#inspect header{height:54px;font:14px monospace}
-#inspect header strong{font:600 12px system-ui;text-transform:uppercase;letter-spacing:1px;padding:4px 8px}
-#inspect header button{margin-left:auto;font-size:22px}
-#inspect nav button{padding:10px 4px;border-bottom:2px solid transparent}
+#inspect header{height:42px;font:12px monospace}
+#inspect header strong{font:600 10px system-ui;text-transform:uppercase;letter-spacing:1px;padding:4px 8px}
+#inspect header button{margin-left:auto;font-size:18px}
+#inspect nav button{padding:7px 4px;border-bottom:2px solid transparent}
 #inspect nav button[aria-pressed=true]{border-color:#4277ff;color:#4277ff}
-#inspect article{padding:14px 18px;overflow-wrap:anywhere;font-size:15px}
-#inspect article button{display:block;padding:14px 0 4px;color:var(--muted);font-weight:550}
-#inspect .pair{display:grid;grid-template-columns:110px 1fr;margin-bottom:4px}
+#inspect article{padding:10px 14px;overflow-wrap:anywhere;font-size:13px}
+#inspect article button{display:block;padding:10px 0 4px;color:var(--muted);font-weight:550}
+#inspect .pair{display:grid;grid-template-columns:94px 1fr;margin-bottom:2px}
 .pair span:first-child{color:var(--muted)}
-#inspect pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 ui-monospace,monospace;margin:0;padding:0;background:none;border:0;max-height:none;color:inherit}
+#inspect pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,monospace;margin:0;padding:0;background:none;border:0;max-height:none;color:inherit}
 #inspect nav:has([data-tab="0"][aria-pressed=true]) + article pre{max-height:170px;overflow:auto}
 #inspect .key{color:#ab39ce}
 #inspect .str{color:var(--danger)}
@@ -64,7 +64,7 @@
 #events .ev:has(.failed):not([aria-pressed=true]){border-left-color:#ffc9c7}
 #events .ev small:not(:empty){background:var(--accent-soft);border-radius:0 4px 4px 0;padding:3px 0}
 #events .ev small:empty{position:relative}
-#events .ev:has(b) small:empty::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--muted);left:50%;top:-3px}
+#events .ev:has(b) small:empty::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--muted);left:50%;top:-3px}
 @media(min-width:681px){.studio .toolbar{display:flex;align-items:center}.studio #search{flex:1}.studio #kindFilter{width:150px}}
 
 #split.closed>:is(#inspect,#grip){display:none}
@@ -75,3 +75,5 @@
  #inspect nav button{padding:8px 2px;font-size:12px}
  .studio .top-actions>button{padding-inline:4px;font-size:12px}
 }
+
+#inspect article p{margin:6px 0;white-space:pre-wrap}

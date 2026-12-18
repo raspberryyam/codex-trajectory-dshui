@@ -67,6 +67,7 @@ try{
  await click('#events .ev[data-row="3"]');
  const viewerSession=sessionId;
  if(frame)({sessionId}=await call('Target.attachToTarget',{targetId,flatten:true}));
+ await sleep(200);
  await shot();
  console.log(tmpdir()+'/studio-view.png');
  const hostSession=sessionId;
@@ -76,6 +77,10 @@ try{
   await sleep(150);
   sessionId=viewerSession;
   assert.equal(await run('innerWidth'),width);
+  assert.equal(await run('document.querySelector(".ev").offsetHeight'),30);
+  assert.equal(await run('getComputedStyle(document.querySelector(".ev")).fontSize'),'12px');
+  assert.equal(await run('getComputedStyle(document.querySelector("#inspect article")).fontSize'),'13px');
+  assert.ok(await run('document.querySelector("#inspect nav").scrollWidth <= document.querySelector("#inspect nav").clientWidth'));
   assert.ok(await run('document.querySelector("#search").offsetWidth')>=90);
   assert.equal(await run('document.querySelector(".studio").scrollWidth'),width);
   const dimension=width<=680?'offsetHeight':'offsetWidth';

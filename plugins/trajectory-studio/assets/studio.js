@@ -1,5 +1,5 @@
 let studioSession, failuresOnly=false;
-let studioMode=true, studioTab=0, studioWidth=37, studioClosed=false;
+let studioMode=true, studioTab=0, studioWidth=41, studioClosed=false;
 const studioTabs=['Summary','Payload','Result','Schema','Timing'];
 const studioIcons={
  user:'M4 21v-2a8 5 0 0 1 16 0v2 M12 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8',
@@ -122,7 +122,7 @@ function configureDivider(split, grip) {
  grip.setAttribute('aria-valuemin',22);
  grip.setAttribute('aria-valuemax',72);
  grip.onfocus = () => resize(value());
- grip.ondblclick = () => resize(narrow.matches ? 33 : 37);
+ grip.ondblclick = () => resize(narrow.matches ? 33 : 41);
  grip.onpointerdown = e => grip.setPointerCapture(e.pointerId);
  grip.onpointermove = e => {
   if (!grip.hasPointerCapture(e.pointerId)) return;
