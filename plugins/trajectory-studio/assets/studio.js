@@ -1,3 +1,4 @@
+let studioSession, failuresOnly=false;
 let studioMode=true, studioTab=0, studioWidth=37, studioClosed=false;
 const studioTabs=['Summary','Payload','Result','Schema','Timing'];
 const studioIcons={
@@ -23,10 +24,22 @@ function prettyStudio(value){
 }
 function drawStudio(){
  const by=id=>document.getElementById(id), split=by('split'), list=by('events'), panel=by('inspect');
- const rows=visibleRecords(), esc=v=>escapeHtml(String(v??'—'));
+ if(studioSession!==data.session.id){
+  studioSession=data.session.id;
+  failuresOnly=false; studioClosed=false; studioTab=0;
+ }
+ const failureButton=by('failuresOnly');
+ const matches=visibleRecords();
+ const failures=matches.filter(x=>x.status==='error');
+ failureButton.textContent='Failures · '+failures.length;
+ failureButton.setAttribute('aria-pressed',String(failuresOnly));
+ failureButton.onclick=()=>{failuresOnly=!failuresOnly;drawStudio()};
+ const rows=failuresOnly?failures:matches, esc=v=>escapeHtml(String(v??'—'));
  const detail=r=>fullDetailsEnabled ? recordDetails.get(r.index)?.record || r : r;
  const r=rows.find(x=>x.index===selectedIndex);
  const scroll=list.scrollTop;
+ const focused=list.contains(document.activeElement);
+ const focusedTab=panel.contains(document.activeElement) ? document.activeElement.dataset.tab : null;
  list.innerHTML=rows.map((x,i)=>{
   const d=detail(x), color='var(--'+(Object.hasOwn(studioIcons,x.kind)?x.kind:'success')+')';
   const icon=studioIcons[x.kind]||'M12 11v6m0-10v1 M12 2a10 10 0 1 0 .01 0';
@@ -34,12 +47,21 @@ function drawStudio(){
   return '<button class="ev" data-row="'+x.index+'" aria-pressed="'+(x===r)+'" style="--ink:'+color+'"><small>'+(rows[i-1]?.turn!==x.turn?'#'+esc(x.turn):'')+'</small><svg viewBox="0 0 24 24"><path d="'+icon+'"/></svg><span class="'+(x.status==='error'?'failed':'')+'">'+preview+'</span></button>';
  }).join('')||'<p>No matching events</p>';
  list.scrollTop=scroll;
- list.onclick=e=>{
-  const row=e.target.closest('[data-row]');
-  if(!row)return;
+ function selectStudioRow(row){
   selectedIndex=Number(row.dataset.row); studioClosed=false; studioTab=0;
   drawStudio();
   if(fullDetailsEnabled)void loadRecordDetails(selectedIndex);
+ }
+ list.onkeydown=e=>{
+  const row=e.target.closest('[data-row]');
+  if(!row)return;
+  const next={ArrowDown:row.nextElementSibling,ArrowUp:row.previousElementSibling,Home:list.firstElementChild,End:list.lastElementChild}[e.key];
+  if(e.key==='Escape'){studioClosed=true;drawStudio()}
+  else if(next?.dataset?.row){e.preventDefault();selectStudioRow(next)}
+ };
+ list.onclick=e=>{
+  const row=e.target.closest('[data-row]');
+  if(row)selectStudioRow(row);
  };
  split.classList.toggle('closed',studioClosed||!r);
  split.style.setProperty('--width',studioWidth+'%');
@@ -50,8 +72,14 @@ function drawStudio(){
   studioWidth=Math.min(72,Math.max(22,100*(e.clientX-split.getBoundingClientRect().left)/split.clientWidth));
   split.style.setProperty('--width',studioWidth+'%');
  };
- if(!r||studioClosed){panel.replaceChildren();return}
+ if(!r||studioClosed){
+  panel.replaceChildren();
+  delete panel.dataset.key;
+  if(focused)list.querySelector('[aria-pressed=true]')?.focus();
+  return;
+ }
  const active=list.querySelector('[aria-pressed=true]');
+ if(focused)active?.focus({preventScroll:true});
  if(active && panel.dataset.key!==data.session.id+':'+r.index){
   active.scrollIntoView({block:'nearest'});
   panel.dataset.key=data.session.id+':'+r.index;
@@ -69,8 +97,9 @@ function drawStudio(){
  const tabs=r.kind==='tool'?[0,1,2,3,4]:[0,4];
  if(!tabs.includes(studioTab))studioTab=0;
  panel.innerHTML='<header><strong style="--ink:var(--'+(Object.hasOwn(studioIcons,r.kind)?r.kind:'success')+')">'+esc(r.kind)+'</strong> Turn '+esc(r.turn)+' · Step '+esc(r.step)+'<button aria-label="Close inspector">×</button></header><nav>'+tabs.map(i=>'<button data-tab="'+i+'" aria-pressed="'+(studioTab===i)+'">'+studioTabs[i]+'</button>').join('')+'</nav><article>'+tabs.filter(i=>!studioTab||studioTab===i).map(i=>(i?'<button data-tab="'+i+'">'+studioTabs[i]+' ›</button>':'')+sections[i]).join('')+(r.kind!=='tool'&&d.output?'<pre>'+esc(d.output)+'</pre>':'')+'</article>';
+ if(focusedTab!=null)panel.querySelector('nav [aria-pressed=true]')?.focus({preventScroll:true});
  panel.onclick=e=>{
-  if(e.target.matches('header button'))studioClosed=true;
+  if(e.target.matches('header button')){studioClosed=true;active?.focus()}
   else if(e.target.hasAttribute('data-tab'))studioTab=Number(e.target.dataset.tab);
   else return;
   drawStudio();

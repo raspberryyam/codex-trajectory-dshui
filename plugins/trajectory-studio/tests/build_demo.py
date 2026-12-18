@@ -1,26 +1,22 @@
-import json,re
+"""Bundle the synthetic MCP host and the production viewer for offline use."""
+import json
+import re
 from pathlib import Path
-from ui_harness import wrapper_html,app_resource_html
-src=app_resource_html()
-def wrap(page):
-    return re.sub('viewer.src = .*?;',lambda m:'viewer.srcdoc = '+json.dumps(page).replace('<',chr(92)+'u003c')+';',wrapper_html('en')).replace('Codex Trajectory UI Harness','Trajectory Studio · Demo')
-Path('../../Demo.html').write_text(wrap(src))
-if __name__=='__main__':
-    checks="""<script>
-    window.onerror=m=>parent.postMessage('FAIL '+m,'*');
-    setTimeout(()=>{
-      const click=s=>document.querySelector(s).click();
-      click('[data-row="3"]');
-      click('[data-tab="1"]');
-      click('#loadFull');
-      document.querySelector('#confirmFull')?.click();
-      setTimeout(()=>{
-        click('[data-row="3"]');click('[data-tab="1"]');
-        const payload=document.querySelector('#inspect article').textContent;
-        click('[data-tab="2"]');
-        const output=document.querySelector('#inspect article').textContent;
-        click('#switchView');click('#switchView');
-        parent.postMessage('CHECK '+payload+' / '+output+' / '+document.querySelectorAll('.ev').length,'*')
-      },700);
-    },900)</script>"""
-    Path('/tmp/studio-check.html').write_text(wrap(src.replace('<head>','<head>'+checks)).replace('<body>',"""<body><script>onmessage=e=>{if(typeof e.data==='string')document.title=e.data}</script>"""))
+
+from ui_harness import app_resource_html, wrapper_html
+
+
+def build_demo():
+    source = json.dumps(app_resource_html()).replace("<", r"\u003c")
+    page, count = re.subn(
+        r"viewer\.src = .*?;",
+        lambda _: f"viewer.srcdoc = {source};",
+        wrapper_html("en"),
+    )
+    assert count == 1
+    return page.replace("Codex Trajectory UI Harness", "Trajectory Studio · Demo")
+
+
+if __name__ == "__main__":
+    destination = Path(__file__).resolve().parents[3] / "Demo.html"
+    destination.write_text(build_demo(), encoding="utf-8")

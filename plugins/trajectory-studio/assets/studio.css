@@ -45,3 +45,13 @@
  .studio .toolbar{display:flex;flex-wrap:wrap}
  .studio #search{flex:1}
 }
+.classic #failuresOnly{display:none}
+.studio #failuresOnly{white-space:nowrap}
+.studio #failuresOnly[aria-pressed=true]{color:var(--danger);border-color:currentColor}
+#events .ev:focus-visible{outline-offset:-3px}
+#events>p{text-align:center;color:var(--muted)}
+#events .ev:has(.failed):not([aria-pressed=true]){border-left-color:#ffc9c7}
+#events .ev small:not(:empty){background:var(--accent-soft);border-radius:0 4px 4px 0;padding:3px 0}
+#events .ev small:empty{position:relative}
+#events .ev:has(b) small:empty::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--muted);left:50%;top:-3px}
+@media(min-width:681px){.studio .toolbar{display:flex;align-items:center}.studio #search{flex:1}.studio #kindFilter{width:150px}}
