@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trajectory Studio · Progress</title>
+<style>
+body{margin:5vh auto;padding:0 5%;max-width:960px;background:#f5f7fa;color:#192a40;font:15px/1.5 system-ui}
+header,section{background:white;border:1px solid #dbe3ee;border-radius:14px;padding:18px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin:14px 0}
+h1{font-size:26px}h2{font-size:16px;margin:0 0 10px}p{margin:6px 0}small,footer{color:#52657a}
+progress{width:100%;accent-color:#326af1}strong{color:#2556be}.done{color:#137251}
+</style>
+<h1>Trajectory Studio</h1><div id="board">Loading local snapshot…</div><footer>Checks for updates every 5 seconds · <span id="status"></span> · <a href="ROADMAP.md">Roadmap</a></footer>
+<script>
+let previous;
+function renderProgress(data){
+ const json=JSON.stringify(data);
+ document.querySelector('#status').textContent='Last read '+new Date().toLocaleTimeString();
+ if(previous===json)return;
+ previous=json;
+ const board=document.querySelector('#board');board.replaceChildren();
+ function add(parent,tag,text=''){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+ const header=add(board,'header'), checks=data.groups.flatMap(g=>g.checks), count=checks.filter(c=>c[0]).length;
+ add(header,'strong',count+' of '+checks.length+' checks verified');
+ const bar=add(header,'progress');bar.max=checks.length;bar.value=count;
+ for(const key of ['Current','Next','Blockers'])add(header,'p',key+' · '+data[key]);
+ const grid=add(board,'main');
+ for(const group of data.groups){
+  const card=add(grid,'section');
+  add(card,'h2',group.name);
+  for(const [ok,label] of group.checks)add(card,'p',(ok?'✓  ':'○  ')+label).className=ok?'done':'';
+ }
+}
+function refresh(){
+ const s=document.createElement('script');s.src='progress-data.js?t='+Date.now();
+ s.onload=()=>s.remove();s.onerror=()=>{s.remove();document.querySelector('#status').textContent='Snapshot unavailable'};
+ document.head.append(s);
+}
+refresh();setInterval(refresh,5000);
+</script></html>
