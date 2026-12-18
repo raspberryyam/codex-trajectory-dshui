@@ -1,5 +1,9 @@
 # codex-trajectory-dshui
 
+[Dashboard](Progress.html) · [Roadmap](ROADMAP.md) · [Checks](PROGRESS.md) · [Changes](CHANGELOG.md)
+
+Open Progress.html locally to follow saved milestone updates. In Conversation, Jump to turn selects the first matching event for that turn. Slowest selects the longest timed tool in the loaded, filtered rows. Load earlier records to expand the search.
+
 Trajectory Studio is a local Codex plugin with a DeepSeek-inspired conversation timeline and a resizable event inspector. It extends [icesixgod/codex-trajectory](https://github.com/icesixgod/codex-trajectory) 1.1.0. The original analytics and live view remain accessible.
 
 ![Sample conversation with a selected tool call](docs/conversation.png)

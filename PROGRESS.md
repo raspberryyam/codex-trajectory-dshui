@@ -1,7 +1,7 @@
 # Trajectory Studio
-Current | M8 · Local installation and native panel verification
-Next | Check installed MCP resource and native host access
-Blockers | Native panel rendering has not been verified
+Current | M8 · v1.5.0 installed and enabled
+Next | Verify the native panel when Trajectory Studio is available in the host
+Blockers | No Studio tool or open panel in this chat. Desktop automation failed to start.
 ## M1 Foundation
 - [x] Independent plugin installed alongside upstream · 57295d7
 - [x] Local MCP summary returned 18 records in the initial check
@@ -24,5 +24,5 @@ Blockers | Native panel rendering has not been verified
 - [x] Preserve timeline nodes when changing inspector tabs
 - [x] Exercise a large synthetic session
 ## M8 Release
-- [ ] Rebuild, run browser checks and verify the installed MCP resource
+- [x] Rebuild, run browser checks and verify the installed MCP resource
 - [ ] Verify rendering in a native Codex panel
